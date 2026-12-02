@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionPerson · Detección de Personas YOLO</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+            <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+            <circle cx="12" cy="9.5" r="2.5" />
+            <path d="M8 17c.5-2.2 2-3.5 4-3.5s3.5 1.3 4 3.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>VisionPerson YOLO</h1>
+          <p class="subtitle">Detección de personas en imágenes, videos y tiempo real</p>
+        </div>
+      </div>
+
+      <div class="status-pill" id="server-status">
+        <span class="dot"></span>
+        <span id="status-text">Conectando...</span>
+      </div>
+    </header>
+
+    <section class="controls-bar card">
+      <div class="control-group">
+        <label for="model-select">Modelo YOLO</label>
+        <select id="model-select"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="conf-range">Confianza mínima: <strong id="conf-value">35%</strong></label>
+        <input id="conf-range" type="range" min="10" max="90" step="5" value="35" />
+      </div>
+
+      <div class="control-group">
+        <label for="imgsz-select">Resolución de inferencia</label>
+        <select id="imgsz-select">
+          <option value="320">320 px (Ultra rápido)</option>
+          <option value="480">480 px (Balanceado)</option>
+          <option value="640" selected>640 px (Estándar)</option>
+        </select>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="images" role="tab" aria-selected="true">Imágenes</button>
+      <button class="tab-btn" data-tab="videos" role="tab" aria-selected="false">Videos</button>
+      <button class="tab-btn" data-tab="realtime" role="tab" aria-selected="false">Tiempo Real &amp; Grabación</button>
+    </nav>
+
+    <!-- TAB: IMAGENES -->
+    <main class="tab-panel active" id="tab-images">
+      <div class="split-layout">
+        <section class="card panel-left">
+          <h2>Analizar imagen</h2>
+          <div class="dropzone" id="image-dropzone">
+            <input type="file" id="image-input" accept="image/*" hidden />
+            <p class="drop-title">Arrastra una imagen aquí o haz clic para seleccionarla</p>
+            <p class="drop-hint">Formatos: JPG, PNG, WebP, BMP</p>
+            <button type="button" class="btn secondary" id="image-browse-btn">Elegir imagen</button>
+          </div>
+
+          <div class="samples-box">
+            <span class="label-inline">Ejemplos rápidos del repo:</span>
+            <div id="samples-list" class="samples-list"></div>
+          </div>
+
+          <div class="toggles-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="img-show-labels" checked />
+              Mostrar etiquetas
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="img-show-conf" checked />
+              Mostrar confianza
+            </label>
+          </div>
+
+          <button type="button" class="btn primary full-width" id="detect-image-btn" disabled>
+            Detectar personas
+          </button>
+          <p class="feedback-msg" id="image-feedback"></p>
+        </section>
+
+        <section class="card panel-right">
+          <div class="panel-header">
+            <h2>Resultado</h2>
+            <a id="image-download-btn" class="btn secondary hidden" download>Descargar imagen</a>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Personas</span>
+              <strong class="kpi-value accent" id="img-kpi-count">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Inferencia</span>
+              <strong class="kpi-value" id="img-kpi-ms">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Resolución</span>
+              <strong class="kpi-value" id="img-kpi-res">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Modelo</span>
+              <strong class="kpi-value" id="img-kpi-model">-</strong>
+            </div>
+          </div>
+
+          <div class="preview-box" id="image-preview-box">
+            <span class="placeholder-text">Aquí aparecerá la imagen con las personas detectadas</span>
+            <img id="image-result-img" class="hidden" alt="Resultado de detección" />
+          </div>
+
+          <div class="table-wrap hidden" id="image-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Confianza</th>
+                  <th>Caja [x1, y1, x2, y2]</th>
+                  <th>Área (px²)</th>
+                </tr>
+              </thead>
+              <tbody id="image-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB: VIDEOS -->
+    <main class="tab-panel" id="tab-videos">
+      <div class="split-layout">
+        <section class="card panel-left">
+          <h2>Analizar video</h2>
+          <div class="dropzone" id="video-dropzone">
+            <input type="file" id="video-input" accept="video/*" hidden />
+            <p class="drop-title">Arrastra un video aquí o haz clic para seleccionarlo</p>
+            <p class="drop-hint" id="video-selected-name">Formatos: MP4, WebM, MOV, AVI, MKV</p>
+            <button type="button" class="btn secondary" id="video-browse-btn">Elegir video</button>
+          </div>
+
+          <div class="form-stack">
+            <label class="checkbox-label">
+              <input type="checkbox" id="video-track" checked />
+              Seguimiento con IDs persistentes (ByteTrack)
+            </label>
+
+            <div class="control-group">
+              <label for="video-stride">Velocidad de muestreo</label>
+              <select id="video-stride">
+                <option value="1" selected>Cada frame (Máxima precisión)</option>
+                <option value="2">Cada 2 frames (2x más rápido en CPU)</option>
+                <option value="3">Cada 3 frames (3x más rápido en CPU)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn primary full-width" id="detect-video-btn" disabled>
+            Procesar video
+          </button>
+
+          <div class="progress-wrap hidden" id="video-progress-wrap">
+            <div class="progress-meta">
+              <span id="video-progress-label">En cola...</span>
+              <strong id="video-progress-pct">0%</strong>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="video-progress-fill"></div>
+            </div>
+          </div>
+
+          <p class="feedback-msg" id="video-feedback"></p>
+        </section>
+
+        <section class="card panel-right">
+          <div class="panel-header">
+            <h2>Video anotado</h2>
+            <a id="video-download-btn" class="btn secondary hidden" download>Descargar video</a>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Máx. simultáneas</span>
+              <strong class="kpi-value accent" id="vid-kpi-max">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Promedio / frame</span>
+              <strong class="kpi-value" id="vid-kpi-avg">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">IDs únicos / Frames</span>
+              <strong class="kpi-value" id="vid-kpi-ids">-</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Duración / Proceso</span>
+              <strong class="kpi-value" id="vid-kpi-time">-</strong>
+            </div>
+          </div>
+
+          <div class="preview-box" id="video-preview-box">
+            <span class="placeholder-text">El video procesado se reproducirá aquí</span>
+            <video id="video-result-player" class="hidden" controls playsinline></video>
+          </div>
+
+          <div class="timeline-card hidden" id="video-timeline-card">
+            <h3>Personas detectadas a lo largo del video</h3>
+            <canvas id="video-timeline-canvas" width="720" height="140"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB: TIEMPO REAL -->
+    <main class="tab-panel" id="tab-realtime">
+      <div class="card rt-toolbar">
+        <div class="rt-modes">
+          <button type="button" class="mode-btn active" data-rt-mode="browser">
+            Cámara web / Pantalla (Navegador)
+          </button>
+          <button type="button" class="mode-btn" data-rt-mode="server">
+            Cámara del servidor / RTSP
+          </button>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="rt-track" />
+          Tracking ByteTrack (IDs)
+        </label>
+      </div>
+
+      <!-- MODO NAVEGADOR -->
+      <section class="card rt-stage" id="rt-browser-panel">
+        <div class="rt-actions">
+          <button type="button" class="btn primary" id="rt-start-cam">Iniciar cámara web</button>
+          <button type="button" class="btn secondary" id="rt-start-screen">Capturar pantalla / pestaña</button>
+          <button type="button" class="btn danger" id="rt-stop-cam" disabled>Detener</button>
+          <span class="divider"></span>
+          <button type="button" class="btn record" id="rt-record-btn" disabled>Grabar detección</button>
+          <span class="rec-badge hidden" id="rt-rec-badge">REC 00:00</span>
+          <a class="btn secondary hidden" id="rt-rec-download" download="deteccion_tiempo_real.webm">Descargar grabación</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-label">Personas en vivo</span>
+            <strong class="kpi-value accent" id="rt-kpi-count">0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">FPS efectivos</span>
+            <strong class="kpi-value" id="rt-kpi-fps">0.0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Latencia YOLO</span>
+            <strong class="kpi-value" id="rt-kpi-ms">0 ms</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Estado WebSocket</span>
+            <strong class="kpi-value" id="rt-kpi-state">Inactivo</strong>
+          </div>
+        </div>
+
+        <div class="preview-box rt-canvas-wrap">
+          <span class="placeholder-text" id="rt-placeholder">Inicia tu cámara web o captura una pantalla para detectar personas en tiempo real</span>
+          <video id="rt-source-video" playsinline muted class="hidden-video"></video>
+          <canvas id="rt-output-canvas" class="hidden"></canvas>
+        </div>
+        <p class="feedback-msg" id="rt-feedback"></p>
+      </section>
+
+      <!-- MODO SERVIDOR / RTSP -->
+      <section class="card rt-stage hidden" id="rt-server-panel">
+        <div class="rt-actions">
+          <input type="text" id="srv-source-input" class="text-input" value="0" placeholder="Índice (0, 1) o URL rtsp://..." />
+          <button type="button" class="btn primary" id="srv-start-btn">Conectar fuente</button>
+          <button type="button" class="btn danger" id="srv-stop-btn" disabled>Detener</button>
+          <span class="divider"></span>
+          <button type="button" class="btn record" id="srv-rec-btn" disabled>Grabar en servidor</button>
+          <a class="btn secondary hidden" id="srv-rec-download" download>Descargar grabación</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-label">Personas en vivo</span>
+            <strong class="kpi-value accent" id="srv-kpi-count">0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">FPS cámara</span>
+            <strong class="kpi-value" id="srv-kpi-fps">0.0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Inferencia</span>
+            <strong class="kpi-value" id="srv-kpi-ms">0 ms</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Grabación</span>
+            <strong class="kpi-value" id="srv-kpi-rec">Inactiva</strong>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <span class="placeholder-text" id="srv-placeholder">Conecta una cámara local (ej. 0) o stream RTSP/HTTP</span>
+          <img id="srv-stream-img" class="hidden" alt="Stream en vivo del servidor" />
+        </div>
+        <p class="feedback-msg" id="srv-feedback"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
