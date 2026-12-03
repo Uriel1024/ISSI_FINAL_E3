@@ -1,4 +1,4 @@
-"""Aplicación FastAPI + Uvicorn para detección de personas con Ultralytics YOLO."""
+"""Aplicación FastAPI + Uvicorn para detección de personas con VisionModel (PyTorch)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any
 
 import cv2
 import numpy as np
-import ultralytics
+import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -43,7 +43,7 @@ ALLOWED_VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v"}
 ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 detector = PersonDetector()
-video_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="yolo-video")
+video_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="vision-video")
 video_jobs: dict[str, VideoJob] = {}
 jobs_lock = threading.Lock()
 
@@ -279,8 +279,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Detector de Personas YOLO",
-    description="Detección de personas en imágenes, videos y tiempo real con Ultralytics YOLO y Uvicorn.",
+    title="Detector de Personas · VisionModel",
+    description="Detección de personas en imágenes, videos y tiempo real con VisionModel (PyTorch) y Uvicorn.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -295,10 +295,11 @@ async def index() -> FileResponse:
 
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
-    """Estado del servicio, versión de Ultralytics y modelos disponibles."""
+    """Estado del servicio, versión de PyTorch y modelos disponibles."""
     return {
         "status": "ok",
-        "ultralytics_version": ultralytics.__version__,
+        "engine": "VisionModel (PyTorch)",
+        "torch_version": torch.__version__,
         "default_model": DEFAULT_MODEL,
         "models": list_available_models(),
     }
@@ -306,7 +307,7 @@ async def health() -> dict[str, Any]:
 
 @app.get("/api/samples")
 async def list_samples() -> dict[str, Any]:
-    """Lista imágenes de ejemplo incluidas en el repositorio de Ultralytics."""
+    """Lista imágenes de ejemplo incluidas en vision_model/assets."""
     samples = []
     if ASSETS_DIR.exists():
         for file_path in sorted(ASSETS_DIR.iterdir()):

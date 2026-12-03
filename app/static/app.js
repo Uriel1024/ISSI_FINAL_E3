@@ -31,7 +31,7 @@ const $ = (id) => document.getElementById(id);
 
 function getGlobalConfig() {
   return {
-    model: $("model-select").value || "yolo26n.pt",
+    model: $("model-select").value || "vision_model.pth",
     conf: Number($("conf-range").value) / 100,
     imgsz: Number($("imgsz-select").value) || 640,
   };
@@ -56,7 +56,7 @@ async function loadHealthAndSamples() {
       select.appendChild(opt);
     });
     $("server-status").classList.add("online");
-    $("status-text").textContent = `Uvicorn activo · Ultralytics ${data.ultralytics_version}`;
+    $("status-text").textContent = `Uvicorn activo · ${data.engine || "VisionModel"} (PyTorch ${data.torch_version})`;
   } catch {
     $("status-text").textContent = "Error conectando con el servidor";
   }
@@ -159,7 +159,7 @@ async function runImageDetection() {
   form.append("show_conf", String($("img-show-conf").checked));
 
   $("detect-image-btn").disabled = true;
-  setFeedback($("image-feedback"), "Procesando imagen con YOLO...", true);
+  setFeedback($("image-feedback"), "Procesando imagen con VisionModel...", true);
 
   try {
     const res = await fetch("/api/detect/image", { method: "POST", body: form });

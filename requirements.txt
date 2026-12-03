@@ -1,6 +1,8 @@
-# Dependencias de la aplicación de detección de personas con YOLO + Uvicorn
-ultralytics>=8.4.0
+# Dependencias de la aplicación de detección de personas con VisionModel (PyTorch) + Uvicorn
+torch>=2.0.0
+numpy>=1.24.0
+pillow>=10.0.0
+opencv-python>=4.8.0
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 python-multipart>=0.0.12
-lap>=0.5.12

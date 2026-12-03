@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VisionPerson · Detección de Personas YOLO</title>
+  <title>VisionPerson · Detección de Personas</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -21,7 +21,7 @@
           </svg>
         </div>
         <div>
-          <h1>VisionPerson YOLO</h1>
+          <h1>VisionPerson</h1>
           <p class="subtitle">Detección de personas en imágenes, videos y tiempo real</p>
         </div>
       </div>
@@ -34,7 +34,7 @@
 
     <section class="controls-bar card">
       <div class="control-group">
-        <label for="model-select">Modelo YOLO</label>
+        <label for="model-select">Modelo de visión</label>
         <select id="model-select"></select>
       </div>
 
@@ -155,7 +155,7 @@
           <div class="form-stack">
             <label class="checkbox-label">
               <input type="checkbox" id="video-track" checked />
-              Seguimiento con IDs persistentes (ByteTrack)
+              Seguimiento con IDs persistentes (PersonTracker)
             </label>
 
             <div class="control-group">
@@ -236,7 +236,7 @@
         </div>
         <label class="checkbox-label">
           <input type="checkbox" id="rt-track" />
-          Tracking ByteTrack (IDs)
+          Tracking PersonTracker (IDs)
         </label>
       </div>
 
@@ -262,7 +262,7 @@
             <strong class="kpi-value" id="rt-kpi-fps">0.0</strong>
           </div>
           <div class="kpi">
-            <span class="kpi-label">Latencia YOLO</span>
+            <span class="kpi-label">Latencia modelo</span>
             <strong class="kpi-value" id="rt-kpi-ms">0 ms</strong>
           </div>
           <div class="kpi">

@@ -1,39 +1,36 @@
-"""Módulo de detección y seguimiento de personas con Ultralytics YOLO."""
+"""Módulo de detección y seguimiento de personas con VisionModel (PyTorch)."""
 
 from __future__ import annotations
 
-import os
+import math
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import cv2
 import numpy as np
+import torch
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+VISION_MODEL_DIR = BASE_DIR / "vision_model"
 WEIGHTS_DIR = BASE_DIR / "weights"
+ASSETS_DIR = VISION_MODEL_DIR / "assets"
 
-# Evita errores si ~/.config/Ultralytics no es escribible en entornos restringidos.
-os.environ.setdefault("YOLO_CONFIG_DIR", str(BASE_DIR / ".ultralytics"))
+if str(VISION_MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(VISION_MODEL_DIR))
 
-import ultralytics  # noqa: E402
-from ultralytics import YOLO  # noqa: E402
-
-_LOCAL_ASSETS_DIR = BASE_DIR / "modelo" / "ultralytics" / "assets"
-ASSETS_DIR = (
-    _LOCAL_ASSETS_DIR
-    if _LOCAL_ASSETS_DIR.exists()
-    else Path(ultralytics.__file__).resolve().parent / "assets"
-)
+from live_detect import preprocess_frame_bgr  # noqa: E402
+from model import VisionModel  # noqa: E402
+from postprocess import non_max_suppression, scale_boxes  # noqa: E402
+from tracker import PersonTracker  # noqa: E402
 
 PERSON_CLASS_ID = 0
-DEFAULT_MODEL = "yolo26n.pt"
+DEFAULT_MODEL = "vision_model.pth"
 AVAILABLE_MODELS = [
-    {"id": "yolo26n.pt", "label": "YOLO26 Nano (Rápido · Recomendado)"},
-    {"id": "yolo26s.pt", "label": "YOLO26 Small (Mayor precisión)"},
-    {"id": "yolo11n.pt", "label": "YOLO11 Nano (Ligero)"},
+    {"id": "vision_model.pth", "label": "VisionModel PyTorch (5 clases · Personas)"},
 ]
 
 # Paleta de colores BGR para personas / IDs de seguimiento.
@@ -57,6 +54,14 @@ class DetectionResult:
     width: int
     height: int
     model: str
+
+
+@dataclass
+class TrackingSession:
+    """Estado de seguimiento por sesión (video, WebSocket o cámara del servidor)."""
+
+    model_name: str
+    tracker: PersonTracker
 
 
 @dataclass
@@ -91,27 +96,40 @@ class VideoJob:
     elapsed_sec: float = 0.0
 
 
+def align_imgsz(imgsz: int, stride: int = 32) -> int:
+    """Ajusta el tamaño de entrada al múltiplo superior de `stride` requerido por el neck FPN/PAN."""
+    return max(stride, math.ceil(int(imgsz) / stride) * stride)
+
+
 def resolve_model_path(model_name: str) -> Path:
-    """Valida y resuelve la ruta de un archivo de pesos dentro de weights/."""
+    """Valida y resuelve la ruta de un archivo de pesos .pth en vision_model/ o weights/."""
     clean_name = Path(model_name or DEFAULT_MODEL).name
-    if not clean_name.endswith(".pt"):
+    if not clean_name.endswith(".pth"):
         clean_name = DEFAULT_MODEL
-    candidate = WEIGHTS_DIR / clean_name
-    if candidate.exists():
-        return candidate
-    fallback = WEIGHTS_DIR / DEFAULT_MODEL
+
+    for directory in (VISION_MODEL_DIR, WEIGHTS_DIR):
+        candidate = directory / clean_name
+        if candidate.exists():
+            return candidate
+
+    fallback = VISION_MODEL_DIR / DEFAULT_MODEL
     if fallback.exists():
         return fallback
-    return Path(clean_name)
+    raise FileNotFoundError(f"No se encontraron pesos de VisionModel en {VISION_MODEL_DIR / DEFAULT_MODEL}.")
 
 
 def list_available_models() -> list[dict[str, Any]]:
-    """Devuelve los modelos disponibles en weights/ junto con su metadata."""
+    """Devuelve los modelos PyTorch disponibles en vision_model/ y weights/ junto con su metadata."""
     models: list[dict[str, Any]] = []
-    known_ids = {item["id"]: item["label"] for item in AVAILABLE_MODELS}
+    seen_ids: set[str] = set()
 
     for item in AVAILABLE_MODELS:
-        path = WEIGHTS_DIR / item["id"]
+        path = VISION_MODEL_DIR / item["id"]
+        if not path.exists() and WEIGHTS_DIR.exists():
+            alt = WEIGHTS_DIR / item["id"]
+            if alt.exists():
+                path = alt
+        seen_ids.add(item["id"])
         models.append(
             {
                 "id": item["id"],
@@ -121,44 +139,49 @@ def list_available_models() -> list[dict[str, Any]]:
             }
         )
 
-    if WEIGHTS_DIR.exists():
-        for extra in sorted(WEIGHTS_DIR.glob("*.pt")):
-            if extra.name not in known_ids:
-                models.append(
-                    {
-                        "id": extra.name,
-                        "label": extra.name,
-                        "downloaded": True,
-                        "size_mb": round(extra.stat().st_size / (1024 * 1024), 2),
-                    }
-                )
+    for directory in (VISION_MODEL_DIR, WEIGHTS_DIR):
+        if directory.exists():
+            for extra in sorted(directory.glob("*.pth")):
+                if extra.name not in seen_ids:
+                    seen_ids.add(extra.name)
+                    models.append(
+                        {
+                            "id": extra.name,
+                            "label": extra.name,
+                            "downloaded": True,
+                            "size_mb": round(extra.stat().st_size / (1024 * 1024), 2),
+                        }
+                    )
     return models
 
 
-def extract_person_detections(result: Any, width: int, height: int) -> list[dict[str, Any]]:
-    """Extrae las detecciones de personas de un objeto Results de Ultralytics."""
+def extract_person_detections(
+    dets_tensor: torch.Tensor,
+    width: int,
+    height: int,
+    track_ids: Sequence[int | None] | None = None,
+) -> list[dict[str, Any]]:
+    """Extrae las detecciones de personas de un tensor (K, 6) [x1, y1, x2, y2, conf, cls_id]."""
     detections: list[dict[str, Any]] = []
-    boxes = getattr(result, "boxes", None)
-    if boxes is None or len(boxes) == 0:
+    if dets_tensor.numel() == 0:
         return detections
 
-    xyxy_list = boxes.xyxy.cpu().tolist()
-    conf_list = boxes.conf.cpu().tolist()
-    cls_list = boxes.cls.cpu().tolist()
-    id_list = boxes.id.int().cpu().tolist() if boxes.id is not None else [None] * len(xyxy_list)
-
-    for idx, (xyxy, conf, cls_id, track_id) in enumerate(zip(xyxy_list, conf_list, cls_list, id_list)):
+    rows = dets_tensor.detach().cpu().tolist()
+    person_idx = 0
+    for i, (x1, y1, x2, y2, conf, cls_id) in enumerate(rows):
         if int(cls_id) != PERSON_CLASS_ID:
             continue
-        x1, y1, x2, y2 = [float(v) for v in xyxy]
-        x1_c = max(0.0, min(float(width), x1))
-        y1_c = max(0.0, min(float(height), y1))
-        x2_c = max(0.0, min(float(width), x2))
-        y2_c = max(0.0, min(float(height), y2))
+        person_idx += 1
+        track_id = track_ids[i] if track_ids is not None and i < len(track_ids) else None
+
+        x1_c = max(0.0, min(float(width), float(x1)))
+        y1_c = max(0.0, min(float(height), float(y1)))
+        x2_c = max(0.0, min(float(width), float(x2)))
+        y2_c = max(0.0, min(float(height), float(y2)))
 
         detections.append(
             {
-                "index": idx + 1,
+                "index": person_idx,
                 "track_id": int(track_id) if track_id is not None else None,
                 "label": "persona",
                 "confidence": round(float(conf), 4),
@@ -295,33 +318,58 @@ def create_browser_video_writer(
 
 
 class PersonDetector:
-    """Gestor de modelos YOLO para detección de personas sin estado y por sesión."""
+    """Gestor de modelos VisionModel (PyTorch) para detección y seguimiento de personas."""
 
     def __init__(self) -> None:
-        self._models: dict[str, YOLO] = {}
+        self._device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+        self._models: dict[str, VisionModel] = {}
         self._locks: dict[str, threading.Lock] = {}
         self._registry_lock = threading.Lock()
 
-    def _get_shared_model(self, model_name: str) -> tuple[YOLO, threading.Lock, str]:
+    def _load_vision_model(self, weights_path: Path) -> VisionModel:
+        """Instancia `VisionModel` y carga los pesos `.pth` en modo evaluación."""
+        payload = torch.load(weights_path, map_location=self._device, weights_only=True)
+        if isinstance(payload, dict) and "state_dict" in payload:
+            nc = int(payload.get("nc", 5))
+            scale = str(payload.get("scale", "n"))
+            cls_channels = int(payload.get("cls_channels", 80))
+            state_dict = payload["state_dict"]
+        elif isinstance(payload, dict):
+            nc, scale, cls_channels = 5, "n", 80
+            state_dict = payload
+        else:
+            raise TypeError(f"Formato de checkpoint no soportado en {weights_path}.")
+
+        model = VisionModel(nc=nc, scale=scale, cls_channels=cls_channels).to(self._device)
+        model.load_state_dict(state_dict, strict=True)
+        model.eval()
+        return model
+
+    def _get_shared_model(self, model_name: str) -> tuple[VisionModel, threading.Lock, str]:
         resolved = resolve_model_path(model_name)
         key = resolved.name
         with self._registry_lock:
             if key not in self._models:
-                self._models[key] = YOLO(str(resolved))
+                self._models[key] = self._load_vision_model(resolved)
                 self._locks[key] = threading.Lock()
             return self._models[key], self._locks[key], key
 
-    def create_session_model(self, model_name: str) -> tuple[YOLO, str]:
-        """Crea una instancia independiente de YOLO para sesiones con tracking persistente."""
-        resolved = resolve_model_path(model_name)
-        return YOLO(str(resolved)), resolved.name
+    def create_session_model(self, model_name: str) -> tuple[TrackingSession, str]:
+        """Crea una sesión independiente con `PersonTracker` manteniendo el modelo compartido."""
+        _, _, key = self._get_shared_model(model_name)
+        session = TrackingSession(
+            model_name=key,
+            tracker=PersonTracker(iou_threshold=0.25, max_age=30, person_class_id=PERSON_CLASS_ID),
+        )
+        return session, key
 
     def warmup(self, model_name: str = DEFAULT_MODEL) -> str:
         """Precarga el modelo por defecto al arrancar el servidor."""
         model, lock, key = self._get_shared_model(model_name)
         dummy = np.zeros((320, 320, 3), dtype=np.uint8)
-        with lock:
-            model.predict(dummy, classes=[PERSON_CLASS_ID], imgsz=320, verbose=False)
+        tensor, _ = preprocess_frame_bgr(dummy, imgsz=320, device=self._device, use_fp16=False)
+        with lock, torch.inference_mode():
+            model(tensor)
         return key
 
     def detect_frame(
@@ -332,49 +380,40 @@ class PersonDetector:
         iou: float = 0.45,
         imgsz: int = 640,
         track: bool = False,
-        session_model: YOLO | None = None,
+        session_model: TrackingSession | None = None,
     ) -> DetectionResult:
-        """Ejecuta detección (o tracking si session_model está activo) de personas."""
+        """Ejecuta detección (y tracking con `PersonTracker` si la sesión está activa) de personas."""
         height, width = frame.shape[:2]
         t0 = time.perf_counter()
 
-        if session_model is not None:
-            model = session_model
-            key = Path(getattr(model, "ckpt_path", model_name) or model_name).name
-            if track:
-                results = model.track(
-                    frame,
-                    classes=[PERSON_CLASS_ID],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    persist=True,
-                    tracker="bytetrack.yaml",
-                    verbose=False,
-                )
-            else:
-                results = model.predict(
-                    frame,
-                    classes=[PERSON_CLASS_ID],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    verbose=False,
-                )
-        else:
-            model, lock, key = self._get_shared_model(model_name)
-            with lock:
-                results = model.predict(
-                    frame,
-                    classes=[PERSON_CLASS_ID],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    verbose=False,
-                )
+        target_name = session_model.model_name if session_model is not None else model_name
+        model, lock, key = self._get_shared_model(target_name)
+        aligned_imgsz = align_imgsz(imgsz)
+        tensor, ratio_pad = preprocess_frame_bgr(
+            frame,
+            imgsz=aligned_imgsz,
+            device=self._device,
+            use_fp16=False,
+        )
 
+        with lock, torch.inference_mode():
+            preds, _ = model(tensor)
+            dets = non_max_suppression(preds, conf_thres=conf, iou_thres=iou)[0]
+            if dets.shape[0] > 0:
+                dets[:, :4] = scale_boxes((aligned_imgsz, aligned_imgsz), dets[:, :4], (height, width), ratio_pad)
+
+        if dets.shape[0] > 0:
+            person_mask = dets[:, 5].long() == PERSON_CLASS_ID
+            person_dets = dets[person_mask]
+        else:
+            person_dets = dets
+
+        track_ids: list[int | None] | None = None
+        if track and session_model is not None:
+            track_ids = session_model.tracker.update(person_dets)
+
+        detections = extract_person_detections(person_dets, width, height, track_ids=track_ids)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        detections = extract_person_detections(results[0], width, height)
         return DetectionResult(
             person_count=len(detections),
             detections=detections,
@@ -418,7 +457,7 @@ def process_video_job(
         writer, out_path = create_browser_video_writer(output_dir, job.job_id, fps, width, height)
         job.output_filename = out_path.name
 
-        session_model: YOLO | None = None
+        session_model: TrackingSession | None = None
         if job.track:
             session_model, _ = detector.create_session_model(job.model)
 

@@ -1,1 +1,1 @@
-"""Aplicación web con FastAPI + Uvicorn para detección de personas usando Ultralytics YOLO."""
+"""Aplicación web con FastAPI + Uvicorn para detección de personas usando VisionModel (PyTorch)."""
