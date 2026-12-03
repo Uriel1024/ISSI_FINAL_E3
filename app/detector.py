@@ -14,12 +14,19 @@ import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEIGHTS_DIR = BASE_DIR / "weights"
-ASSETS_DIR = BASE_DIR / "modelo" / "ultralytics" / "assets"
 
 # Evita errores si ~/.config/Ultralytics no es escribible en entornos restringidos.
 os.environ.setdefault("YOLO_CONFIG_DIR", str(BASE_DIR / ".ultralytics"))
 
+import ultralytics  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
+
+_LOCAL_ASSETS_DIR = BASE_DIR / "modelo" / "ultralytics" / "assets"
+ASSETS_DIR = (
+    _LOCAL_ASSETS_DIR
+    if _LOCAL_ASSETS_DIR.exists()
+    else Path(ultralytics.__file__).resolve().parent / "assets"
+)
 
 PERSON_CLASS_ID = 0
 DEFAULT_MODEL = "yolo26n.pt"

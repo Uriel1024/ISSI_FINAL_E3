@@ -1,5 +1,5 @@
 # Dependencias de la aplicación de detección de personas con YOLO + Uvicorn
--e ./modelo
+ultralytics>=8.4.0
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 python-multipart>=0.0.12
