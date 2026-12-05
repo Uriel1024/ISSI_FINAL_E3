@@ -1,0 +1,1069 @@
+{
+  "info": {
+    "description": "Mini-dataset de 25 imagenes (5 clases) extraido de Microsoft COCO 2017 val2017 para vision_model.",
+    "source": "https://cocodataset.org",
+    "num_images": 25,
+    "num_annotations": 55
+  },
+  "categories": [
+    {
+      "id": 0,
+      "name": "persona",
+      "name_en": "person",
+      "coco_category_id": 1
+    },
+    {
+      "id": 1,
+      "name": "carro",
+      "name_en": "car",
+      "coco_category_id": 3
+    },
+    {
+      "id": 2,
+      "name": "camión",
+      "name_en": "truck",
+      "coco_category_id": 8
+    },
+    {
+      "id": 3,
+      "name": "autobús",
+      "name_en": "bus",
+      "coco_category_id": 6
+    },
+    {
+      "id": 4,
+      "name": "teléfono celular",
+      "name_en": "cell phone",
+      "coco_category_id": 77
+    }
+  ],
+  "images": [
+    {
+      "id": 500716,
+      "file_name": "000000500716.jpg",
+      "width": 445,
+      "height": 500,
+      "primary_class_id": 0,
+      "primary_class_name": "persona"
+    },
+    {
+      "id": 63965,
+      "file_name": "000000063965.jpg",
+      "width": 640,
+      "height": 427,
+      "primary_class_id": 0,
+      "primary_class_name": "persona"
+    },
+    {
+      "id": 262895,
+      "file_name": "000000262895.jpg",
+      "width": 334,
+      "height": 500,
+      "primary_class_id": 0,
+      "primary_class_name": "persona"
+    },
+    {
+      "id": 445999,
+      "file_name": "000000445999.jpg",
+      "width": 411,
+      "height": 640,
+      "primary_class_id": 0,
+      "primary_class_name": "persona"
+    },
+    {
+      "id": 343706,
+      "file_name": "000000343706.jpg",
+      "width": 640,
+      "height": 496,
+      "primary_class_id": 0,
+      "primary_class_name": "persona"
+    },
+    {
+      "id": 260925,
+      "file_name": "000000260925.jpg",
+      "width": 640,
+      "height": 480,
+      "primary_class_id": 1,
+      "primary_class_name": "carro"
+    },
+    {
+      "id": 65485,
+      "file_name": "000000065485.jpg",
+      "width": 640,
+      "height": 364,
+      "primary_class_id": 1,
+      "primary_class_name": "carro"
+    },
+    {
+      "id": 23272,
+      "file_name": "000000023272.jpg",
+      "width": 500,
+      "height": 375,
+      "primary_class_id": 1,
+      "primary_class_name": "carro"
+    },
+    {
+      "id": 421455,
+      "file_name": "000000421455.jpg",
+      "width": 500,
+      "height": 375,
+      "primary_class_id": 1,
+      "primary_class_name": "carro"
+    },
+    {
+      "id": 263463,
+      "file_name": "000000263463.jpg",
+      "width": 640,
+      "height": 427,
+      "primary_class_id": 1,
+      "primary_class_name": "carro"
+    },
+    {
+      "id": 301061,
+      "file_name": "000000301061.jpg",
+      "width": 480,
+      "height": 640,
+      "primary_class_id": 2,
+      "primary_class_name": "camión"
+    },
+    {
+      "id": 126110,
+      "file_name": "000000126110.jpg",
+      "width": 320,
+      "height": 240,
+      "primary_class_id": 2,
+      "primary_class_name": "camión"
+    },
+    {
+      "id": 235399,
+      "file_name": "000000235399.jpg",
+      "width": 500,
+      "height": 375,
+      "primary_class_id": 2,
+      "primary_class_name": "camión"
+    },
+    {
+      "id": 53529,
+      "file_name": "000000053529.jpg",
+      "width": 500,
+      "height": 333,
+      "primary_class_id": 2,
+      "primary_class_name": "camión"
+    },
+    {
+      "id": 523782,
+      "file_name": "000000523782.jpg",
+      "width": 640,
+      "height": 480,
+      "primary_class_id": 2,
+      "primary_class_name": "camión"
+    },
+    {
+      "id": 253002,
+      "file_name": "000000253002.jpg",
+      "width": 640,
+      "height": 427,
+      "primary_class_id": 3,
+      "primary_class_name": "autobús"
+    },
+    {
+      "id": 194832,
+      "file_name": "000000194832.jpg",
+      "width": 640,
+      "height": 425,
+      "primary_class_id": 3,
+      "primary_class_name": "autobús"
+    },
+    {
+      "id": 570539,
+      "file_name": "000000570539.jpg",
+      "width": 372,
+      "height": 500,
+      "primary_class_id": 3,
+      "primary_class_name": "autobús"
+    },
+    {
+      "id": 336628,
+      "file_name": "000000336628.jpg",
+      "width": 428,
+      "height": 640,
+      "primary_class_id": 3,
+      "primary_class_name": "autobús"
+    },
+    {
+      "id": 143931,
+      "file_name": "000000143931.jpg",
+      "width": 640,
+      "height": 480,
+      "primary_class_id": 3,
+      "primary_class_name": "autobús"
+    },
+    {
+      "id": 22623,
+      "file_name": "000000022623.jpg",
+      "width": 640,
+      "height": 480,
+      "primary_class_id": 4,
+      "primary_class_name": "teléfono celular"
+    },
+    {
+      "id": 53909,
+      "file_name": "000000053909.jpg",
+      "width": 480,
+      "height": 640,
+      "primary_class_id": 4,
+      "primary_class_name": "teléfono celular"
+    },
+    {
+      "id": 499266,
+      "file_name": "000000499266.jpg",
+      "width": 640,
+      "height": 480,
+      "primary_class_id": 4,
+      "primary_class_name": "teléfono celular"
+    },
+    {
+      "id": 332570,
+      "file_name": "000000332570.jpg",
+      "width": 390,
+      "height": 500,
+      "primary_class_id": 4,
+      "primary_class_name": "teléfono celular"
+    },
+    {
+      "id": 462643,
+      "file_name": "000000462643.jpg",
+      "width": 425,
+      "height": 640,
+      "primary_class_id": 4,
+      "primary_class_name": "teléfono celular"
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 500716,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        445.0,
+        500.0
+      ],
+      "area": 206506.76,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 63965,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        2.85,
+        0.0,
+        637.15,
+        420.34
+      ],
+      "area": 251753.37,
+      "iscrowd": 0
+    },
+    {
+      "id": 3,
+      "image_id": 262895,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        6.12,
+        334.0,
+        493.88
+      ],
+      "area": 141663.02,
+      "iscrowd": 0
+    },
+    {
+      "id": 4,
+      "image_id": 445999,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        15.82,
+        409.89,
+        616.99
+      ],
+      "area": 217823.06,
+      "iscrowd": 0
+    },
+    {
+      "id": 5,
+      "image_id": 343706,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        179.21,
+        313.78,
+        131.1,
+        85.61
+      ],
+      "area": 5981.05,
+      "iscrowd": 0
+    },
+    {
+      "id": 6,
+      "image_id": 343706,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        2.3,
+        640.0,
+        487.09
+      ],
+      "area": 266844.89,
+      "iscrowd": 0
+    },
+    {
+      "id": 7,
+      "image_id": 260925,
+      "category_id": 1,
+      "category_name": "carro",
+      "coco_category_id": 3,
+      "bbox": [
+        1.08,
+        28.65,
+        638.92,
+        445.4
+      ],
+      "area": 264019.96,
+      "iscrowd": 0
+    },
+    {
+      "id": 8,
+      "image_id": 260925,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        547.34,
+        35.72,
+        13.07,
+        21.51
+      ],
+      "area": 144.33,
+      "iscrowd": 0
+    },
+    {
+      "id": 9,
+      "image_id": 65485,
+      "category_id": 1,
+      "category_name": "carro",
+      "coco_category_id": 3,
+      "bbox": [
+        7.36,
+        34.36,
+        632.64,
+        329.64
+      ],
+      "area": 164553.76,
+      "iscrowd": 0
+    },
+    {
+      "id": 10,
+      "image_id": 23272,
+      "category_id": 1,
+      "category_name": "carro",
+      "coco_category_id": 3,
+      "bbox": [
+        0.0,
+        0.08,
+        499.46,
+        370.98
+      ],
+      "area": 127879.54,
+      "iscrowd": 0
+    },
+    {
+      "id": 11,
+      "image_id": 421455,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        45.51,
+        184.55,
+        121.34,
+        181.18
+      ],
+      "area": 15209.89,
+      "iscrowd": 0
+    },
+    {
+      "id": 12,
+      "image_id": 421455,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        45.61,
+        84.88,
+        171.45,
+        284.63
+      ],
+      "area": 24734.86,
+      "iscrowd": 0
+    },
+    {
+      "id": 13,
+      "image_id": 421455,
+      "category_id": 1,
+      "category_name": "carro",
+      "coco_category_id": 3,
+      "bbox": [
+        2.52,
+        2.24,
+        454.04,
+        363.23
+      ],
+      "area": 129891.14,
+      "iscrowd": 0
+    },
+    {
+      "id": 14,
+      "image_id": 421455,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        443.72,
+        289.31,
+        33.71,
+        29.61
+      ],
+      "area": 716.27,
+      "iscrowd": 0
+    },
+    {
+      "id": 15,
+      "image_id": 263463,
+      "category_id": 1,
+      "category_name": "carro",
+      "coco_category_id": 3,
+      "bbox": [
+        0.96,
+        71.76,
+        544.76,
+        355.24
+      ],
+      "area": 149685.6,
+      "iscrowd": 0
+    },
+    {
+      "id": 16,
+      "image_id": 263463,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        386.58,
+        291.85,
+        30.28,
+        26.05
+      ],
+      "area": 543.51,
+      "iscrowd": 0
+    },
+    {
+      "id": 17,
+      "image_id": 301061,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        5.75,
+        284.32,
+        66.16,
+        316.41
+      ],
+      "area": 10867.72,
+      "iscrowd": 0
+    },
+    {
+      "id": 18,
+      "image_id": 301061,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        0.0,
+        3.88,
+        480.0,
+        625.61
+      ],
+      "area": 281350.69,
+      "iscrowd": 0
+    },
+    {
+      "id": 19,
+      "image_id": 126110,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        0.54,
+        0.54,
+        318.74,
+        236.76
+      ],
+      "area": 63733.15,
+      "iscrowd": 0
+    },
+    {
+      "id": 20,
+      "image_id": 126110,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        261.62,
+        104.32,
+        28.65,
+        87.57
+      ],
+      "area": 983.41,
+      "iscrowd": 0
+    },
+    {
+      "id": 21,
+      "image_id": 235399,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        85.11,
+        0.0,
+        414.89,
+        368.84
+      ],
+      "area": 144608.47,
+      "iscrowd": 0
+    },
+    {
+      "id": 22,
+      "image_id": 53529,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        52.28,
+        64.63,
+        89.51,
+        209.11
+      ],
+      "area": 15838.41,
+      "iscrowd": 0
+    },
+    {
+      "id": 23,
+      "image_id": 53529,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        2.59,
+        0.0,
+        497.41,
+        326.95
+      ],
+      "area": 125836.77,
+      "iscrowd": 0
+    },
+    {
+      "id": 24,
+      "image_id": 523782,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        207.92,
+        0.59,
+        432.08,
+        185.35
+      ],
+      "area": 62681.77,
+      "iscrowd": 0
+    },
+    {
+      "id": 25,
+      "image_id": 523782,
+      "category_id": 2,
+      "category_name": "camión",
+      "coco_category_id": 8,
+      "bbox": [
+        3.56,
+        30.45,
+        636.44,
+        442.08
+      ],
+      "area": 217152.08,
+      "iscrowd": 0
+    },
+    {
+      "id": 26,
+      "image_id": 253002,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        0.0,
+        0.67,
+        640.0,
+        420.28
+      ],
+      "area": 267664.77,
+      "iscrowd": 0
+    },
+    {
+      "id": 27,
+      "image_id": 194832,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        1.91,
+        1.16,
+        638.09,
+        417.35
+      ],
+      "area": 263074.53,
+      "iscrowd": 0
+    },
+    {
+      "id": 28,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        139.33,
+        130.34,
+        156.18,
+        182.02
+      ],
+      "area": 16313.16,
+      "iscrowd": 0
+    },
+    {
+      "id": 29,
+      "image_id": 570539,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        0.0,
+        1.33,
+        369.13,
+        498.67
+      ],
+      "area": 182900.47,
+      "iscrowd": 0
+    },
+    {
+      "id": 30,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.44,
+        102.92,
+        72.06,
+        161.76
+      ],
+      "area": 5915.5,
+      "iscrowd": 0
+    },
+    {
+      "id": 31,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        37.89,
+        150.07,
+        67.09,
+        94.01
+      ],
+      "area": 3232.88,
+      "iscrowd": 0
+    },
+    {
+      "id": 32,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        107.22,
+        134.12,
+        11.68,
+        18.83
+      ],
+      "area": 133.55,
+      "iscrowd": 0
+    },
+    {
+      "id": 33,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        118.92,
+        139.14,
+        10.42,
+        14.21
+      ],
+      "area": 95.72,
+      "iscrowd": 0
+    },
+    {
+      "id": 34,
+      "image_id": 570539,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        134.07,
+        134.6,
+        11.6,
+        18.32
+      ],
+      "area": 142.58,
+      "iscrowd": 0
+    },
+    {
+      "id": 35,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        258.34,
+        110.77,
+        169.66,
+        339.9
+      ],
+      "area": 23714.63,
+      "iscrowd": 0
+    },
+    {
+      "id": 36,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        126.56,
+        61.4,
+        148.14,
+        520.63
+      ],
+      "area": 48111.68,
+      "iscrowd": 0
+    },
+    {
+      "id": 37,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        345.23,
+        2.32,
+        82.77,
+        302.98
+      ],
+      "area": 12669.37,
+      "iscrowd": 0
+    },
+    {
+      "id": 38,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        240.18,
+        44.34,
+        67.6,
+        103.56
+      ],
+      "area": 4385.19,
+      "iscrowd": 0
+    },
+    {
+      "id": 39,
+      "image_id": 336628,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        191.91,
+        119.37,
+        16.48,
+        6.82
+      ],
+      "area": 58.67,
+      "iscrowd": 0
+    },
+    {
+      "id": 40,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        36.54,
+        131.19,
+        49.93,
+        18.01
+      ],
+      "area": 640.4,
+      "iscrowd": 0
+    },
+    {
+      "id": 41,
+      "image_id": 336628,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        0.0,
+        0.0,
+        427.22,
+        638.34
+      ],
+      "area": 263597.23,
+      "iscrowd": 0
+    },
+    {
+      "id": 42,
+      "image_id": 336628,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        351.75,
+        164.04,
+        35.7,
+        108.15
+      ],
+      "area": 1969.32,
+      "iscrowd": 0
+    },
+    {
+      "id": 43,
+      "image_id": 143931,
+      "category_id": 3,
+      "category_name": "autobús",
+      "coco_category_id": 6,
+      "bbox": [
+        0.0,
+        0.0,
+        638.56,
+        472.45
+      ],
+      "area": 226107.08,
+      "iscrowd": 0
+    },
+    {
+      "id": 44,
+      "image_id": 143931,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        449.74,
+        155.39,
+        87.69,
+        139.27
+      ],
+      "area": 5799.95,
+      "iscrowd": 0
+    },
+    {
+      "id": 45,
+      "image_id": 22623,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        4.33,
+        0.0,
+        634.95,
+        451.56
+      ],
+      "area": 218319.36,
+      "iscrowd": 0
+    },
+    {
+      "id": 46,
+      "image_id": 53909,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        81.98,
+        27.33,
+        280.45,
+        556.58
+      ],
+      "area": 142866.55,
+      "iscrowd": 0
+    },
+    {
+      "id": 47,
+      "image_id": 53909,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        2.88,
+        142.38,
+        477.12,
+        488.99
+      ],
+      "area": 86108.13,
+      "iscrowd": 0
+    },
+    {
+      "id": 48,
+      "image_id": 499266,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        62.42,
+        94.28,
+        529.51,
+        303.5
+      ],
+      "area": 148596.9,
+      "iscrowd": 0
+    },
+    {
+      "id": 49,
+      "image_id": 499266,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        23.25,
+        269.06,
+        456.75
+      ],
+      "area": 51912.97,
+      "iscrowd": 0
+    },
+    {
+      "id": 50,
+      "image_id": 499266,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        452.25,
+        8.04,
+        88.39,
+        100.0
+      ],
+      "area": 5569.93,
+      "iscrowd": 0
+    },
+    {
+      "id": 51,
+      "image_id": 499266,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        536.21,
+        44.06,
+        47.04,
+        59.38
+      ],
+      "area": 1801.5,
+      "iscrowd": 0
+    },
+    {
+      "id": 52,
+      "image_id": 332570,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        102.25,
+        56.46,
+        216.85,
+        386.52
+      ],
+      "area": 74416.27,
+      "iscrowd": 0
+    },
+    {
+      "id": 53,
+      "image_id": 332570,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        44.71,
+        371.15,
+        455.29
+      ],
+      "area": 54964.83,
+      "iscrowd": 0
+    },
+    {
+      "id": 54,
+      "image_id": 462643,
+      "category_id": 4,
+      "category_name": "teléfono celular",
+      "coco_category_id": 77,
+      "bbox": [
+        20.13,
+        41.71,
+        281.89,
+        497.62
+      ],
+      "area": 85329.08,
+      "iscrowd": 0
+    },
+    {
+      "id": 55,
+      "image_id": 462643,
+      "category_id": 0,
+      "category_name": "persona",
+      "coco_category_id": 1,
+      "bbox": [
+        0.0,
+        87.83,
+        392.63,
+        547.95
+      ],
+      "area": 58160.57,
+      "iscrowd": 0
+    }
+  ]
+}

@@ -307,7 +307,7 @@ async def health() -> dict[str, Any]:
 
 @app.get("/api/samples")
 async def list_samples() -> dict[str, Any]:
-    """Lista imágenes de ejemplo incluidas en vision_model/assets."""
+    """Lista imágenes de ejemplo incluidas en chema_model/assets."""
     samples = []
     if ASSETS_DIR.exists():
         for file_path in sorted(ASSETS_DIR.iterdir()):

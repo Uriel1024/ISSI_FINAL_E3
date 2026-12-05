@@ -1,0 +1,5 @@
+persona
+carro
+camión
+autobús
+teléfono celular

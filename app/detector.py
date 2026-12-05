@@ -15,12 +15,12 @@ import numpy as np
 import torch
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-VISION_MODEL_DIR = BASE_DIR / "vision_model"
+CHEMA_MODEL_DIR = BASE_DIR / "chema_model"
 WEIGHTS_DIR = BASE_DIR / "weights"
-ASSETS_DIR = VISION_MODEL_DIR / "assets"
+ASSETS_DIR = CHEMA_MODEL_DIR / "assets"
 
-if str(VISION_MODEL_DIR) not in sys.path:
-    sys.path.insert(0, str(VISION_MODEL_DIR))
+if str(CHEMA_MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(CHEMA_MODEL_DIR))
 
 from live_detect import preprocess_frame_bgr  # noqa: E402
 from model import VisionModel  # noqa: E402
@@ -102,29 +102,29 @@ def align_imgsz(imgsz: int, stride: int = 32) -> int:
 
 
 def resolve_model_path(model_name: str) -> Path:
-    """Valida y resuelve la ruta de un archivo de pesos .pth en vision_model/ o weights/."""
+    """Valida y resuelve la ruta de un archivo de pesos .pth en chema_model/ o weights/."""
     clean_name = Path(model_name or DEFAULT_MODEL).name
     if not clean_name.endswith(".pth"):
         clean_name = DEFAULT_MODEL
 
-    for directory in (VISION_MODEL_DIR, WEIGHTS_DIR):
+    for directory in (CHEMA_MODEL_DIR, WEIGHTS_DIR):
         candidate = directory / clean_name
         if candidate.exists():
             return candidate
 
-    fallback = VISION_MODEL_DIR / DEFAULT_MODEL
+    fallback = CHEMA_MODEL_DIR / DEFAULT_MODEL
     if fallback.exists():
         return fallback
-    raise FileNotFoundError(f"No se encontraron pesos de VisionModel en {VISION_MODEL_DIR / DEFAULT_MODEL}.")
+    raise FileNotFoundError(f"No se encontraron pesos de VisionModel en {CHEMA_MODEL_DIR / DEFAULT_MODEL}.")
 
 
 def list_available_models() -> list[dict[str, Any]]:
-    """Devuelve los modelos PyTorch disponibles en vision_model/ y weights/ junto con su metadata."""
+    """Devuelve los modelos PyTorch disponibles en chema_model/ y weights/ junto con su metadata."""
     models: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
 
     for item in AVAILABLE_MODELS:
-        path = VISION_MODEL_DIR / item["id"]
+        path = CHEMA_MODEL_DIR / item["id"]
         if not path.exists() and WEIGHTS_DIR.exists():
             alt = WEIGHTS_DIR / item["id"]
             if alt.exists():
@@ -139,7 +139,7 @@ def list_available_models() -> list[dict[str, Any]]:
             }
         )
 
-    for directory in (VISION_MODEL_DIR, WEIGHTS_DIR):
+    for directory in (CHEMA_MODEL_DIR, WEIGHTS_DIR):
         if directory.exists():
             for extra in sorted(directory.glob("*.pth")):
                 if extra.name not in seen_ids:

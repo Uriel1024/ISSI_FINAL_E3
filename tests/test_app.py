@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 from fastapi.testclient import TestClient
 
+from app.detector import CHEMA_MODEL_DIR, resolve_model_path
 from app.main import ASSETS_DIR, app
 
 
@@ -31,6 +32,10 @@ def _make_sample_video_bytes() -> bytes:
 
 def test_app_endpoints() -> None:
     assert "ultralytics" not in sys.modules
+    assert CHEMA_MODEL_DIR.name == "chema_model"
+    assert ASSETS_DIR.parent == CHEMA_MODEL_DIR
+    assert resolve_model_path("vision_model.pth").parent == CHEMA_MODEL_DIR
+    assert Path(sys.modules["model"].__file__).resolve().parent == CHEMA_MODEL_DIR
 
     with TestClient(app) as client:
         # 1. Interfaz y salud
